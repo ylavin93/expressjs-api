@@ -216,3 +216,45 @@ migrations/              # Migraciones SQL (up/down)
 scripts/migrate.ts       # CLI de migraciones
 tests/                   # Tests de Jest
 ```
+
+## Uso de la IA
+
+El proyecto se desarrolló con la ayuda de Claude (Claude Code), trabajando sobre este repositorio
+local. Los apartados marcados con **[completar]** quedan pendientes de que los rellene el autor.
+
+### Qué le pedí
+
+- Una API REST con Node.js, TypeScript y Express para gestionar tareas: CRUD completo, filtros por
+  estado y responsable con paginación, validación con los códigos HTTP correctos, PostgreSQL con
+  migraciones, al menos 3 tests y un README con cómo ejecutarlo.
+- Que usara mi PostgreSQL local (variables en `.env`, sin subirlo al repositorio) y Jest para los tests.
+- Que trabajara de forma incremental, con un commit por tema, y que no hiciera push sin mi permiso.
+- Que me explicara qué son Supertest y Zod.
+- Un front sencillo y responsive con Tailwind para probar los endpoints.
+- Una modal que cargue el detalle de la tarea al pulsar **Ver**.
+- Este apartado del README.
+
+### Qué acepté
+
+- El diseño general: Express 5, validación con Zod (con mensajes en español), acceso a la BD con
+  `pg` sin ORM y migraciones SQL propias con archivos `up`/`down`.
+- Los tests con Jest y Supertest sobre una base de datos separada (`express_api_test`) que se crea y
+  migra sola, para no tocar los datos de desarrollo.
+- Usar TypeScript 5 en lugar de la 7, porque ts-jest todavía no es compatible con TypeScript 7.
+- El formato de las respuestas: `{ data, paginacion }` en el listado y `{ error, detalles }` en los
+  errores de validación.
+- El front como una única página estática servida por Express, con Tailwind por CDN y un panel que
+  muestra el código HTTP y el JSON de cada respuesta.
+- **[completar]**
+
+### Qué corregí
+
+- La primera versión se generó en un entorno en la nube; pedí rehacerla directamente en mi
+  repositorio local y con un commit por tema.
+- Tuve que recordarle que los tests se hicieran con Jest.
+- Reorganicé el repositorio con gitflow: la API en la rama `dev` y el front en
+  `feature/api_fronted_page`.
+- Reescribí los mensajes de los commits con el prefijo `feat:` (Conventional Commits) y configuré el
+  autor en `package.json`.
+- Redacté yo los apartados *Decisiones tomadas* y *A mejorar*.
+- **[completar]**
