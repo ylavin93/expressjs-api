@@ -1,5 +1,5 @@
 import { pool } from '../db/pool';
-import { CreateTaskInput, Task, UpdateTaskInput } from './task.types';
+import { CreateTaskInput, Estado, Task, UpdateTaskInput } from './task.types';
 
 interface TaskRow {
   id: number;
@@ -36,9 +36,45 @@ function toTask(row: TaskRow): Task {
   };
 }
 
-export async function findAll(): Promise<Task[]> {
-  const { rows } = await pool.query<TaskRow>(`SELECT ${COLUMNS} FROM tasks ORDER BY id`);
-  return rows.map(toTask);
+export interface FindAllOptions {
+  estado?: Estado;
+  responsable?: string;
+  pagina: number;
+  limite: number;
+}
+
+/** Lista tareas filtradas y paginadas, junto con el total de resultados del filtro. */
+export async function findAll(
+  options: FindAllOptions,
+): Promise<{ tasks: Task[]; total: number }> {
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+
+  if (options.estado) {
+    values.push(options.estado);
+    conditions.push(`estado = $${values.length}`);
+  }
+  if (options.responsable) {
+    values.push(options.responsable);
+    conditions.push(`responsable = $${values.length}`);
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const countResult = await pool.query<{ total: string }>(
+    `SELECT COUNT(*) AS total FROM tasks ${where}`,
+    values,
+  );
+
+  const offset = (options.pagina - 1) * options.limite;
+  const { rows } = await pool.query<TaskRow>(
+    `SELECT ${COLUMNS} FROM tasks ${where}
+     ORDER BY id
+     LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+    [...values, options.limite, offset],
+  );
+
+  return { tasks: rows.map(toTask), total: Number(countResult.rows[0].total) };
 }
 
 export async function findById(id: number): Promise<Task | null> {

@@ -4,6 +4,7 @@ import * as repository from './task.repository';
 import {
   createTaskSchema,
   idParamSchema,
+  listTasksQuerySchema,
   replaceTaskSchema,
   updateTaskSchema,
 } from './task.schemas';
@@ -11,9 +12,18 @@ import {
 // Los errores de validación (ZodError) y los HttpError que se lanzan aquí
 // llegan al middleware de errores: Express 5 captura los rechazos de funciones async.
 
-export async function list(_req: Request, res: Response) {
-  const tasks = await repository.findAll();
-  res.json(tasks);
+export async function list(req: Request, res: Response) {
+  const query = listTasksQuerySchema.parse(req.query);
+  const { tasks, total } = await repository.findAll(query);
+  res.json({
+    data: tasks,
+    paginacion: {
+      pagina: query.pagina,
+      limite: query.limite,
+      total,
+      totalPaginas: Math.ceil(total / query.limite),
+    },
+  });
 }
 
 export async function getById(req: Request, res: Response) {

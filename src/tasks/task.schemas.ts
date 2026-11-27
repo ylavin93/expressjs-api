@@ -17,6 +17,16 @@ export const idParamSchema = z.object({
   id: z.coerce.number().int().positive(),
 });
 
+/** GET /tasks: filtros opcionales y paginación (pagina empieza en 1). */
+export const listTasksQuerySchema = z.object({
+  estado: estado.optional(),
+  responsable: responsable.optional(),
+  pagina: z.coerce.number().int().min(1).default(1),
+  limite: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export type ListTasksQuery = z.infer<typeof listTasksQuerySchema>;
+
 /** POST /tasks: título y responsable obligatorios; el resto opcional. */
 export const createTaskSchema = z.strictObject({
   titulo,
