@@ -58,7 +58,8 @@ Con la API arrancada, abre `http://localhost:3000` en el navegador. Es una pági
 
 - Crear tareas y editarlas (el formulario envía `POST` o `PUT`).
 - Listar con filtros por estado y responsable, elegir cuántas por página y paginar.
-- Ver, editar y borrar cada tarea desde su fila.
+- Ver, editar y borrar cada tarea desde su fila. **Ver** abre una modal con el detalle completo
+  de la tarea (cargado con `GET /tasks/:id`) y un botón para editarla.
 - Ver en el panel **Última respuesta** el método, la URL, el código HTTP y el JSON de cada petición.
   Los errores de validación (400) se muestran también debajo de cada campo del formulario.
 

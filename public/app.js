@@ -303,10 +303,7 @@ async function manejarAccion(evento) {
   const id = Number(boton.dataset.id);
 
   if (boton.dataset.accion === 'ver') {
-    await api('GET', `/tasks/${id}`);
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      $('#respuesta-cuerpo').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    await abrirModalTarea(id);
   }
 
   if (boton.dataset.accion === 'editar') {
@@ -326,3 +323,68 @@ async function manejarAccion(evento) {
 
 $('#tabla-tareas').addEventListener('click', manejarAccion);
 $('#tarjetas-tareas').addEventListener('click', manejarAccion);
+
+// ---------------------------------------------------------------------------
+// Modal con el detalle de una tarea
+// ---------------------------------------------------------------------------
+
+const modal = $('#modal-tarea');
+let tareaEnModal = null;
+
+function formatearFechaHora(iso) {
+  return new Date(iso).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function mostrarEstadoModal(estado, mensajeError) {
+  $('#modal-cargando').classList.toggle('hidden', estado !== 'cargando');
+  $('#modal-error').classList.toggle('hidden', estado !== 'error');
+  $('#modal-detalle').classList.toggle('hidden', estado !== 'listo');
+  $('#modal-error').textContent = mensajeError ?? '';
+  $('#modal-editar').disabled = estado !== 'listo';
+}
+
+/** Abre la modal y carga la tarea con GET /tasks/:id (la respuesta también sale en el panel). */
+async function abrirModalTarea(id) {
+  tareaEnModal = null;
+  $('#modal-id').textContent = `Tarea #${id}`;
+  $('#modal-titulo').textContent = 'Cargando…';
+  mostrarEstadoModal('cargando');
+  if (!modal.open) modal.showModal();
+
+  const { ok, status, body } = await api('GET', `/tasks/${id}`);
+  if (!ok) {
+    $('#modal-titulo').textContent = 'No se pudo cargar la tarea';
+    mostrarEstadoModal('error', body?.error ?? `Error HTTP ${status}`);
+    return;
+  }
+
+  tareaEnModal = body;
+  $('#modal-titulo').textContent = body.titulo;
+  $('#modal-descripcion').textContent = body.descripcion ?? 'Sin descripción';
+  $('#modal-descripcion').classList.toggle('text-slate-400', !body.descripcion);
+  $('#modal-estado').replaceChildren(etiquetaEstado(body.estado));
+  $('#modal-responsable').textContent = body.responsable;
+  $('#modal-fecha-limite').textContent = body.fechaLimite ?? '—';
+  $('#modal-creado').textContent = formatearFechaHora(body.creadoEn);
+  $('#modal-actualizado').textContent = formatearFechaHora(body.actualizadoEn);
+  mostrarEstadoModal('listo');
+}
+
+function cerrarModal() {
+  modal.close();
+}
+
+$('#modal-cerrar').addEventListener('click', cerrarModal);
+$('#modal-boton-cerrar').addEventListener('click', cerrarModal);
+
+// Cierra al pulsar fuera del contenido (sobre el fondo). Esc lo gestiona <dialog>.
+modal.addEventListener('click', (evento) => {
+  if (evento.target === modal) cerrarModal();
+});
+
+$('#modal-editar').addEventListener('click', () => {
+  if (!tareaEnModal) return;
+  const tarea = tareaEnModal;
+  cerrarModal();
+  modoEdicion(tarea);
+});
