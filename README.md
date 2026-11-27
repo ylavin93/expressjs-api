@@ -217,22 +217,42 @@ scripts/migrate.ts       # CLI de migraciones
 tests/                   # Tests de Jest
 ```
 
+## Decisiones tomadas
+
+Se implemento un fronted con tailwind:
+
+- Una sola página public/index.html, servida por Express con express.static, para evitar problemas de CORS.
+- Tailwind por CDN, sin paso de build.
+- Un formulario para crear o editar tareas, y una tabla con filtros por estado y responsable, botones de paginación y modal para el detalle de la tarea.
+- Botones Ver, Editar y Borrar en cada fila, usando fetch contra /tasks.
+- Un panel que muestre el código HTTP y el JSON de cada respuesta, para ver también los 400 y 404.
+
+### Git
+
+Se configuró gitflow como estándar para el manejo de versiones.
+
+
+## A mejorar
+
+- Un CRUD de responsables para establecer las relaciones entre tablas tasks y responsable.
+- Un CRUD de revisor/supervisor.
+- Un panel de revision de tareas para los supervisores puedan puntuar o dejar comentarios al responsable.
+- Un cronJob que notifique a los responsables y/o supervisiores de las tareas sin finalizar y con fecha limite a cumplirse.
+
 ## Uso de la IA
 
 El proyecto se desarrolló con la ayuda de Claude (Claude Code), trabajando sobre este repositorio
-local. Los apartados marcados con **[completar]** quedan pendientes de que los rellene el autor.
+local.
 
 ### Qué le pedí
 
 - Una API REST con Node.js, TypeScript y Express para gestionar tareas: CRUD completo, filtros por
   estado y responsable con paginación, validación con los códigos HTTP correctos, PostgreSQL con
-  migraciones, al menos 3 tests y un README con cómo ejecutarlo.
+  migraciones, tests y un README con cómo ejecutarlo.
 - Que usara mi PostgreSQL local (variables en `.env`, sin subirlo al repositorio) y Jest para los tests.
 - Que trabajara de forma incremental, con un commit por tema, y que no hiciera push sin mi permiso.
-- Que me explicara qué son Supertest y Zod.
 - Un front sencillo y responsive con Tailwind para probar los endpoints.
 - Una modal que cargue el detalle de la tarea al pulsar **Ver**.
-- Este apartado del README.
 
 ### Qué acepté
 
@@ -245,16 +265,11 @@ local. Los apartados marcados con **[completar]** quedan pendientes de que los r
   errores de validación.
 - El front como una única página estática servida por Express, con Tailwind por CDN y un panel que
   muestra el código HTTP y el JSON de cada respuesta.
-- **[completar]**
 
 ### Qué corregí
 
 - La primera versión se generó en un entorno en la nube; pedí rehacerla directamente en mi
-  repositorio local y con un commit por tema.
+  repositorio local
 - Tuve que recordarle que los tests se hicieran con Jest.
 - Reorganicé el repositorio con gitflow: la API en la rama `dev` y el front en
   `feature/api_fronted_page`.
-- Reescribí los mensajes de los commits con el prefijo `feat:` (Conventional Commits) y configuré el
-  autor en `package.json`.
-- Redacté yo los apartados *Decisiones tomadas* y *A mejorar*.
-- **[completar]**
