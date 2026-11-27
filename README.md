@@ -51,6 +51,20 @@ API REST para gestionar tareas, hecha con **Node.js + TypeScript + Express** y *
 
    La API queda disponible en `http://localhost:3000`. Puedes comprobarlo con `GET /health`.
 
+## Front de pruebas
+
+Con la API arrancada, abre `http://localhost:3000` en el navegador. Es una página estática
+(`public/index.html` + `public/app.js`, con Tailwind por CDN y sin paso de build) que permite:
+
+- Crear tareas y editarlas (el formulario envía `POST` o `PUT`).
+- Listar con filtros por estado y responsable, elegir cuántas por página y paginar.
+- Ver, editar y borrar cada tarea desde su fila.
+- Ver en el panel **Última respuesta** el método, la URL, el código HTTP y el JSON de cada petición.
+  Los errores de validación (400) se muestran también debajo de cada campo del formulario.
+
+Es responsive: en pantallas pequeñas la tabla se convierte en tarjetas y el panel de respuesta
+pasa debajo del contenido.
+
 ### Producción
 
 ```bash
@@ -196,6 +210,7 @@ src/
   errors/HttpError.ts    # Errores con código HTTP
   middlewares/           # 404 y manejador de errores
   tasks/                 # Rutas, controlador, esquemas Zod, repositorio y tipos
+public/                  # Front de pruebas (HTML + JS + Tailwind por CDN)
 migrations/              # Migraciones SQL (up/down)
 scripts/migrate.ts       # CLI de migraciones
 tests/                   # Tests de Jest
