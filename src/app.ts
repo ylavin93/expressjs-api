@@ -1,4 +1,5 @@
 import express from 'express';
+import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 import { taskRouter } from './tasks/task.routes';
 
 export function createApp() {
@@ -11,6 +12,9 @@ export function createApp() {
   });
 
   app.use('/tasks', taskRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
