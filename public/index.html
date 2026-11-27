@@ -16,6 +16,88 @@
 
     <main class="mx-auto max-w-7xl px-4 py-6 grid gap-6 lg:grid-cols-3">
       <div class="lg:col-span-2 space-y-6" id="columna-principal">
+        <!-- Formulario de creación / edición -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 id="titulo-formulario" class="font-semibold">Nueva tarea</h2>
+            <span
+              id="modo-edicion"
+              class="hidden rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-medium text-indigo-800"
+            ></span>
+          </div>
+
+          <!-- novalidate: la validación la hace la API, así se ven sus errores 400 -->
+          <form id="formulario-tarea" class="grid gap-3 sm:grid-cols-2" novalidate>
+            <label class="block text-sm sm:col-span-2">
+              <span class="text-slate-600">Título *</span>
+              <input
+                name="titulo"
+                type="text"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <span data-error="titulo" class="mt-1 block text-xs text-red-600"></span>
+            </label>
+            <label class="block text-sm sm:col-span-2">
+              <span class="text-slate-600">Descripción</span>
+              <textarea
+                name="descripcion"
+                rows="3"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></textarea>
+              <span data-error="descripcion" class="mt-1 block text-xs text-red-600"></span>
+            </label>
+            <label class="block text-sm">
+              <span class="text-slate-600">Estado</span>
+              <select
+                name="estado"
+                class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="pendiente">Pendiente</option>
+                <option value="en_curso">En curso</option>
+                <option value="hecha">Hecha</option>
+              </select>
+              <span data-error="estado" class="mt-1 block text-xs text-red-600"></span>
+            </label>
+            <label class="block text-sm">
+              <span class="text-slate-600">Responsable *</span>
+              <input
+                name="responsable"
+                type="text"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <span data-error="responsable" class="mt-1 block text-xs text-red-600"></span>
+            </label>
+            <label class="block text-sm">
+              <span class="text-slate-600">Fecha límite</span>
+              <input
+                name="fechaLimite"
+                type="date"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <span data-error="fechaLimite" class="mt-1 block text-xs text-red-600"></span>
+            </label>
+
+            <p id="error-general" class="sm:col-span-2 text-sm text-red-600"></p>
+
+            <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+              <button
+                id="cancelar-edicion"
+                type="button"
+                class="hidden rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+              >
+                Cancelar edición
+              </button>
+              <button
+                id="boton-guardar"
+                type="submit"
+                class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              >
+                Crear tarea
+              </button>
+            </div>
+          </form>
+        </section>
+
         <!-- Listado de tareas -->
         <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
           <h2 class="font-semibold mb-3">Tareas</h2>

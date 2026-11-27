@@ -24,8 +24,11 @@ function mostrarRespuesta(metodo, url, status, cuerpo) {
     cuerpo === undefined ? '(sin cuerpo)' : JSON.stringify(cuerpo, null, 2);
 }
 
-/** Hace la petición, muestra el resultado en el panel y devuelve { ok, status, body }. */
-async function api(metodo, url, datos) {
+/**
+ * Hace la petición, muestra el resultado en el panel (salvo con mostrar: false)
+ * y devuelve { ok, status, body }.
+ */
+async function api(metodo, url, datos, { mostrar = true } = {}) {
   const opciones = { method: metodo, headers: {} };
   if (datos !== undefined) {
     opciones.headers['Content-Type'] = 'application/json';
@@ -43,7 +46,7 @@ async function api(metodo, url, datos) {
         body = texto;
       }
     }
-    mostrarRespuesta(metodo, url, res.status, body);
+    if (mostrar) mostrarRespuesta(metodo, url, res.status, body);
     return { ok: res.ok, status: res.status, body };
   } catch (error) {
     mostrarRespuesta(metodo, url, 0, { error: error.message });
@@ -147,8 +150,9 @@ function construirUrlListado() {
   return `/tasks?${params}`;
 }
 
-async function cargarTareas() {
-  const { ok, body } = await api('GET', construirUrlListado());
+/** Recarga el listado. Con mostrar: false no pisa en el panel la respuesta de la última acción. */
+async function cargarTareas({ mostrar = true } = {}) {
+  const { ok, body } = await api('GET', construirUrlListado(), undefined, { mostrar });
   if (!ok) return;
 
   const { data, paginacion } = body;
@@ -156,7 +160,7 @@ async function cargarTareas() {
   // Si se borró la última tarea de la última página, retrocede una página.
   if (data.length === 0 && paginacion.pagina > 1 && paginacion.total > 0) {
     estadoListado.pagina = Math.max(1, paginacion.totalPaginas);
-    return cargarTareas();
+    return cargarTareas({ mostrar });
   }
 
   $('#tabla-tareas').replaceChildren(...data.map(filaTabla));
@@ -205,3 +209,120 @@ $('#pagina-siguiente').addEventListener('click', () => {
 });
 
 cargarTareas();
+
+// ---------------------------------------------------------------------------
+// Formulario de creación / edición y acciones Ver, Editar y Borrar
+// ---------------------------------------------------------------------------
+
+const formulario = $('#formulario-tarea');
+let idEnEdicion = null;
+
+function limpiarErrores() {
+  formulario.querySelectorAll('[data-error]').forEach((nodo) => (nodo.textContent = ''));
+  $('#error-general').textContent = '';
+}
+
+/** Muestra bajo cada campo los errores 400 que devuelve la API. */
+function mostrarErrores(body) {
+  limpiarErrores();
+  const generales = [];
+  for (const detalle of body?.detalles ?? []) {
+    const destino = detalle.campo && formulario.querySelector(`[data-error="${detalle.campo}"]`);
+    if (destino) destino.textContent = detalle.mensaje;
+    else generales.push(detalle.mensaje);
+  }
+  if (!body?.detalles) generales.push(body?.error ?? 'Error al guardar la tarea');
+  $('#error-general').textContent = generales.join(' · ');
+}
+
+function datosFormulario() {
+  const datos = Object.fromEntries(new FormData(formulario));
+  // Los campos opcionales vacíos se envían como null.
+  return {
+    titulo: datos.titulo,
+    descripcion: datos.descripcion.trim() === '' ? null : datos.descripcion,
+    estado: datos.estado,
+    responsable: datos.responsable,
+    fechaLimite: datos.fechaLimite === '' ? null : datos.fechaLimite,
+  };
+}
+
+function modoCreacion() {
+  idEnEdicion = null;
+  formulario.reset();
+  limpiarErrores();
+  $('#titulo-formulario').textContent = 'Nueva tarea';
+  $('#modo-edicion').classList.add('hidden');
+  $('#cancelar-edicion').classList.add('hidden');
+  $('#boton-guardar').textContent = 'Crear tarea';
+}
+
+function modoEdicion(tarea) {
+  idEnEdicion = tarea.id;
+  limpiarErrores();
+  formulario.elements.titulo.value = tarea.titulo;
+  formulario.elements.descripcion.value = tarea.descripcion ?? '';
+  formulario.elements.estado.value = tarea.estado;
+  formulario.elements.responsable.value = tarea.responsable;
+  formulario.elements.fechaLimite.value = tarea.fechaLimite ?? '';
+  $('#titulo-formulario').textContent = 'Editar tarea';
+  $('#modo-edicion').textContent = `#${tarea.id}`;
+  $('#modo-edicion').classList.remove('hidden');
+  $('#cancelar-edicion').classList.remove('hidden');
+  $('#boton-guardar').textContent = 'Guardar cambios';
+  formulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  formulario.elements.titulo.focus({ preventScroll: true });
+}
+
+formulario.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const boton = $('#boton-guardar');
+  boton.disabled = true;
+  try {
+    // En edición se usa PUT: el formulario siempre envía la tarea completa.
+    const { ok, body } = idEnEdicion
+      ? await api('PUT', `/tasks/${idEnEdicion}`, datosFormulario())
+      : await api('POST', '/tasks', datosFormulario());
+    if (!ok) {
+      mostrarErrores(body);
+      return;
+    }
+    modoCreacion();
+    await cargarTareas({ mostrar: false });
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+$('#cancelar-edicion').addEventListener('click', modoCreacion);
+
+/** Delegación de eventos para los botones Ver / Editar / Borrar de la tabla y las tarjetas. */
+async function manejarAccion(evento) {
+  const boton = evento.target.closest('button[data-accion]');
+  if (!boton) return;
+  const id = Number(boton.dataset.id);
+
+  if (boton.dataset.accion === 'ver') {
+    await api('GET', `/tasks/${id}`);
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      $('#respuesta-cuerpo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  if (boton.dataset.accion === 'editar') {
+    const { ok, body } = await api('GET', `/tasks/${id}`);
+    if (ok) modoEdicion(body);
+  }
+
+  if (boton.dataset.accion === 'borrar') {
+    if (!window.confirm(`¿Borrar la tarea #${id}? Esta acción no se puede deshacer.`)) return;
+    const { ok } = await api('DELETE', `/tasks/${id}`);
+    if (ok) {
+      if (idEnEdicion === id) modoCreacion();
+      await cargarTareas({ mostrar: false });
+    }
+  }
+}
+
+$('#tabla-tareas').addEventListener('click', manejarAccion);
+$('#tarjetas-tareas').addEventListener('click', manejarAccion);
