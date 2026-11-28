@@ -51,6 +51,21 @@ API REST para gestionar tareas, hecha con **Node.js + TypeScript + Express** y *
 
    La API queda disponible en `http://localhost:3000`. Puedes comprobarlo con `GET /health`.
 
+## Front de pruebas
+
+Con la API arrancada, abre `http://localhost:3000` en el navegador. Es una página estática
+(`public/index.html` + `public/app.js`, con Tailwind por CDN y sin paso de build) que permite:
+
+- Crear tareas y editarlas (el formulario envía `POST` o `PUT`).
+- Listar con filtros por estado y responsable, elegir cuántas por página y paginar.
+- Ver, editar y borrar cada tarea desde su fila. **Ver** abre una modal con el detalle completo
+  de la tarea (cargado con `GET /tasks/:id`) y un botón para editarla.
+- Ver en el panel **Última respuesta** el método, la URL, el código HTTP y el JSON de cada petición.
+  Los errores de validación (400) se muestran también debajo de cada campo del formulario.
+
+Es responsive: en pantallas pequeñas la tabla se convierte en tarjetas y el panel de respuesta
+pasa debajo del contenido.
+
 ### Producción
 
 ```bash
@@ -196,7 +211,65 @@ src/
   errors/HttpError.ts    # Errores con código HTTP
   middlewares/           # 404 y manejador de errores
   tasks/                 # Rutas, controlador, esquemas Zod, repositorio y tipos
+public/                  # Front de pruebas (HTML + JS + Tailwind por CDN)
 migrations/              # Migraciones SQL (up/down)
 scripts/migrate.ts       # CLI de migraciones
 tests/                   # Tests de Jest
 ```
+
+## Decisiones tomadas
+
+Se implemento un fronted con tailwind:
+
+- Una sola página public/index.html, servida por Express con express.static, para evitar problemas de CORS.
+- Tailwind por CDN, sin paso de build.
+- Un formulario para crear o editar tareas, y una tabla con filtros por estado y responsable, botones de paginación y modal para el detalle de la tarea.
+- Botones Ver, Editar y Borrar en cada fila, usando fetch contra /tasks.
+- Un panel que muestre el código HTTP y el JSON de cada respuesta, para ver también los 400 y 404.
+
+### Git
+
+Se configuró gitflow como estándar para el manejo de versiones.
+
+
+## A mejorar
+
+- Un CRUD de responsables para establecer las relaciones entre tablas tasks y responsable.
+- Un CRUD de revisor/supervisor.
+- Un panel de revision de tareas para los supervisores puedan puntuar o dejar comentarios al responsable.
+- Un cronJob que notifique a los responsables y/o supervisiores de las tareas sin finalizar y con fecha limite a cumplirse.
+
+## Uso de la IA
+
+El proyecto se desarrolló con la ayuda de Claude (Claude Code), trabajando sobre este repositorio
+local.
+
+### Qué le pedí
+
+- Una API REST con Node.js, TypeScript y Express para gestionar tareas: CRUD completo, filtros por
+  estado y responsable con paginación, validación con los códigos HTTP correctos, PostgreSQL con
+  migraciones, tests y un README con cómo ejecutarlo.
+- Que usara mi PostgreSQL local (variables en `.env`, sin subirlo al repositorio) y Jest para los tests.
+- Que trabajara de forma incremental, con un commit por tema, y que no hiciera push sin mi permiso.
+- Un front sencillo y responsive con Tailwind para probar los endpoints.
+- Una modal que cargue el detalle de la tarea al pulsar **Ver**.
+
+### Qué acepté
+
+- El diseño general: Express 5, validación con Zod (con mensajes en español), acceso a la BD con
+  `pg` sin ORM y migraciones SQL propias con archivos `up`/`down`.
+- Los tests con Jest y Supertest sobre una base de datos separada (`express_api_test`) que se crea y
+  migra sola, para no tocar los datos de desarrollo.
+- Usar TypeScript 5 en lugar de la 7, porque ts-jest todavía no es compatible con TypeScript 7.
+- El formato de las respuestas: `{ data, paginacion }` en el listado y `{ error, detalles }` en los
+  errores de validación.
+- El front como una única página estática servida por Express, con Tailwind por CDN y un panel que
+  muestra el código HTTP y el JSON de cada respuesta.
+
+### Qué corregí
+
+- La primera versión se generó en un entorno en la nube; pedí rehacerla directamente en mi
+  repositorio local
+- Tuve que recordarle que los tests se hicieran con Jest.
+- Reorganicé el repositorio con gitflow: la API en la rama `dev` y el front en
+  `feature/api_fronted_page`.

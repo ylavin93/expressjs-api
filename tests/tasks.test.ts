@@ -27,6 +27,14 @@ afterAll(async () => {
   await closePool();
 });
 
+describe('Front', () => {
+  it('sirve la página del front en la raíz', async () => {
+    const res = await request(app).get('/').expect(200);
+    expect(res.headers['content-type']).toMatch(/html/);
+    expect(res.text).toContain('Gestor de tareas');
+  });
+});
+
 describe('CRUD de tareas', () => {
   it('crea una tarea con estado "pendiente" por defecto y la devuelve con 201', async () => {
     const res = await request(app).post('/tasks').send(nuevaTarea);
